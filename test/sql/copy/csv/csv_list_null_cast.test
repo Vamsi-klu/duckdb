@@ -1,0 +1,29 @@
+# name: test/sql/copy/csv/csv_list_null_cast.test
+# description: CSV LIST casts with invalid rows and null rows
+# group: [csv]
+
+require parquet
+
+statement ok
+COPY (
+	SELECT *
+	FROM (
+		VALUES
+			(1, '[["a0974028-d682-4796-b142-b96580b1c103","2afb4b62-0eeb-4f1a-b351-1464a79d6db2"],["205ffd21-db5c-463d-9575-f7cbf6d73746","2b6705fd-2154-4815-a418-d86cb381efa9"]]'),
+			(2, NULL)
+	) AS t(id, v)
+) TO '{TEMP_DIR}/csv_list_null_cast.csv' (HEADER, DELIMITER ',', QUOTE '"', ESCAPE '"', NULL '\N');
+
+statement error
+SELECT id, v
+FROM read_csv('{TEMP_DIR}/csv_list_null_cast.csv', columns={'id':'BIGINT','v':'UUID[]'}, header=true, delim=',', quote='"', escape='"', nullstr='\N', auto_detect=true);
+----
+Conversion Error:
+
+statement error
+COPY (
+	SELECT id, v
+	FROM read_csv('{TEMP_DIR}/csv_list_null_cast.csv', columns={'id':'BIGINT','v':'UUID[]'}, header=true, delim=',', quote='"', escape='"', nullstr='\N', auto_detect=true)
+) TO '{TEMP_DIR}/csv_list_null_cast.parquet' (FORMAT PARQUET);
+----
+Conversion Error:
