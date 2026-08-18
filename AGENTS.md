@@ -15,6 +15,8 @@ make reldebug                # Builds optimized release version with debug symbo
 FORCE_DEBUG=1 make relassert # Builds optimized version with sanitizers and assertions
 ```
 
+On Cloud Agent images, `/usr/bin/c++` is Clang 18 and selects the GCC 14 libstdc++. Install `libstdc++-14-dev` (plus `ninja-build`, `libssl-dev`, and `libcurl4-openssl-dev`) before the first build, or linking fails with `cannot find -lstdc++`. `.cursor/install.sh` installs those packages and runs `make reldebug`.
+
 ## Testing
 
 ### Running Tests
